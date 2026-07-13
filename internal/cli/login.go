@@ -7,8 +7,8 @@ import (
 	"strings"
 	"syscall"
 
-	"github.com/lbsfilm/syphocli/internal/api"
-	"github.com/lbsfilm/syphocli/internal/config"
+	"github.com/s00500/syphocli/internal/api"
+	"github.com/s00500/syphocli/internal/config"
 	"github.com/spf13/cobra"
 	"golang.org/x/term"
 )

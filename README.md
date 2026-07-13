@@ -1,10 +1,19 @@
 # syphocli
 
+[![Go Reference](https://pkg.go.dev/badge/github.com/s00500/syphocli.svg)](https://pkg.go.dev/github.com/s00500/syphocli)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+
 A command-line client for **Synology Photos**: upload photos/videos, manage albums
 (list, create, rename, delete, inspect), and control public share links — all from the
 terminal. Talks directly to the (undocumented) Synology Photos WebAPI.
 
 ## Install
+
+```bash
+go install github.com/s00500/syphocli@latest
+```
+
+Or build from a checkout:
 
 ```bash
 go build -o syphocli .
@@ -101,3 +110,7 @@ default_space: personal   # or: shared
   auto-resolves API paths and versions via `SYNO.API.Info`, so it adapts to your build.
 - Download/export and conditional (smart) albums are out of scope for v1.
 ```
+
+## License
+
+[MIT](LICENSE) © 2026 Lukas Bachschwell

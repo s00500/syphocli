@@ -1,4 +1,4 @@
-module github.com/lbsfilm/syphocli
+module github.com/s00500/syphocli
 
 go 1.26.2
 

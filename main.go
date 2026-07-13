@@ -6,7 +6,7 @@ import (
 	"fmt"
 	"os"
 
-	"github.com/lbsfilm/syphocli/internal/cli"
+	"github.com/s00500/syphocli/internal/cli"
 )
 
 func main() {

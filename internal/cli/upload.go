@@ -7,7 +7,7 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/lbsfilm/syphocli/internal/api"
+	"github.com/s00500/syphocli/internal/api"
 	"github.com/spf13/cobra"
 )
 
