@@ -116,6 +116,21 @@ func newAuthedClient() (*api.Client, error) {
 	return client, nil
 }
 
+// newAlbumClient returns an authed client pinned to the personal space, since albums
+// and album share links are a personal-space-only concept in Synology Photos (the
+// shared/team space is folder-organized and exposes no album API).
+func newAlbumClient() (*api.Client, error) {
+	client, err := newAuthedClient()
+	if err != nil {
+		return nil, err
+	}
+	if client.Space != api.Personal {
+		fmt.Fprintln(os.Stderr, "note: albums live in the personal space; ignoring --space shared")
+		client.Space = api.Personal
+	}
+	return client, nil
+}
+
 // printJSON writes v as indented JSON to stdout.
 func printJSON(v any) error {
 	enc := json.NewEncoder(os.Stdout)

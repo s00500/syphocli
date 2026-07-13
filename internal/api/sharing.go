@@ -3,7 +3,9 @@ package api
 import (
 	"fmt"
 	"net/url"
+	"path"
 	"strconv"
+	"strings"
 )
 
 // Share describes a public share link for an album.
@@ -13,12 +15,24 @@ type Share struct {
 	Permission string `json:"permission"`
 }
 
-// ShareURL composes the public URL a passphrase resolves to on this server.
+// ShareURL composes the public URL a passphrase resolves to on this server. The
+// sharing UI lives alongside the WebAPI root's parent: for a Photos-only host with
+// root /webapi/ that is /mo/sharing/, while a NAS at its root (/photo/webapi/) serves
+// /photo/mo/sharing/.
 func (c *Client) ShareURL(passphrase string) string {
 	if passphrase == "" {
 		return ""
 	}
-	return fmt.Sprintf("%s/photo/mo/sharing/%s", c.BaseURL, passphrase)
+	root := c.WebAPIRoot
+	if root == "" {
+		root = DefaultWebAPIRoot
+	}
+	// Parent of the webapi segment: "/webapi/" -> "", "/photo/webapi/" -> "/photo".
+	parent := path.Dir("/" + strings.Trim(root, "/"))
+	if parent == "/" || parent == "." {
+		parent = ""
+	}
+	return fmt.Sprintf("%s%s/mo/sharing/%s", c.BaseURL, parent, passphrase)
 }
 
 // ShareOptions configures a share link.

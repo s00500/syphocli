@@ -48,7 +48,6 @@ func (c *Client) Login(creds Credentials) error {
 	form.Set("account", creds.Account)
 	form.Set("passwd", creds.Passwd)
 	form.Set("enable_syno_token", "yes")
-	form.Set("format", "sid")
 	if creds.OTPCode != "" {
 		form.Set("otp_code", creds.OTPCode)
 	}

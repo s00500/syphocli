@@ -175,9 +175,11 @@ func (c *Client) do(req *http.Request, apiName, method string, out any) (json.Ra
 	return env.Data, nil
 }
 
-// Upload streams a multipart upload to the Upload.Item endpoint. Field order mirrors
-// the reference Python implementation (name, duplicate, folder, then file bytes).
-// folderPath is the destination path split into segments (e.g. ["2026", "trip"]).
+// Upload streams a multipart upload to the Upload.Item endpoint. folderPath is the
+// destination folder path split into segments (e.g. ["2026","trip"]); an empty slice
+// uploads to the library's default location. Note the server organizes items by date
+// under the named folder (<path>/YYYY/MM) — this is the only placement mechanism the
+// upload API honors (target_folder_id is ignored on this DSM).
 func (c *Client) Upload(filename string, r io.Reader, folderPath []string, duplicate string) (json.RawMessage, error) {
 	apiName := c.api("Upload.Item")
 	info, err := c.resolve(apiName)
@@ -194,7 +196,9 @@ func (c *Client) Upload(filename string, r io.Reader, folderPath []string, dupli
 	_ = writeField("version", fmt.Sprintf("%d", info.MaxVersion))
 	_ = writeField("name", quoteJSON(filename))
 	_ = writeField("duplicate", quoteJSON(duplicate))
-	_ = writeField("folder", string(folderJSON))
+	if len(folderPath) > 0 {
+		_ = writeField("folder", string(folderJSON))
+	}
 	if c.sid != "" {
 		_ = writeField("_sid", c.sid)
 	}

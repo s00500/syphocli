@@ -98,19 +98,20 @@ func (c *Client) CreateAlbum(name string, itemIDs []int) (Album, error) {
 	return res.Album, nil
 }
 
-// RenameAlbum renames an album by id.
+// RenameAlbum renames an album by id. Rename lives on Browse.Album (set_name), not on
+// NormalAlbum which only handles create/delete/membership.
 func (c *Client) RenameAlbum(id int, newName string) error {
 	params := url.Values{}
 	params.Set("id", strconv.Itoa(id))
 	params.Set("name", quoteJSON(newName))
-	return c.Request(c.api("Browse.NormalAlbum"), "rename", params, nil)
+	return c.Request(c.api("Browse.Album"), "set_name", params, nil)
 }
 
-// DeleteAlbum deletes an album by id.
+// DeleteAlbum deletes an album by id. Like rename, delete lives on Browse.Album.
 func (c *Client) DeleteAlbum(id int) error {
 	params := url.Values{}
 	params.Set("id", jsonIntArray([]int{id}))
-	return c.Request(c.api("Browse.NormalAlbum"), "delete", params, nil)
+	return c.Request(c.api("Browse.Album"), "delete", params, nil)
 }
 
 // AddItemsToAlbum adds item ids to an existing normal album.

@@ -35,7 +35,7 @@ func newShareCreateCmd() *cobra.Command {
 		Short: "Enable a public share link for an album",
 		Args:  cobra.MaximumNArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
-			client, err := newAuthedClient()
+			client, err := newAlbumClient()
 			if err != nil {
 				return err
 			}
@@ -66,7 +66,7 @@ func newShareListCmd() *cobra.Command {
 		Use:   "list",
 		Short: "List albums that currently have a share link",
 		RunE: func(cmd *cobra.Command, args []string) error {
-			client, err := newAuthedClient()
+			client, err := newAlbumClient()
 			if err != nil {
 				return err
 			}
@@ -100,7 +100,7 @@ func newShareInfoCmd() *cobra.Command {
 		Short: "Show the share link and settings for an album",
 		Args:  cobra.MaximumNArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
-			client, err := newAuthedClient()
+			client, err := newAlbumClient()
 			if err != nil {
 				return err
 			}
@@ -141,7 +141,7 @@ func newShareUpdateCmd() *cobra.Command {
 			if password == "" && expire == "" {
 				return fmt.Errorf("nothing to update; pass --password and/or --expire")
 			}
-			client, err := newAuthedClient()
+			client, err := newAlbumClient()
 			if err != nil {
 				return err
 			}
@@ -175,7 +175,7 @@ func newShareRevokeCmd() *cobra.Command {
 		Short: "Disable an album's public share link",
 		Args:  cobra.MaximumNArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
-			client, err := newAuthedClient()
+			client, err := newAlbumClient()
 			if err != nil {
 				return err
 			}

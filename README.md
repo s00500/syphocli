@@ -83,11 +83,19 @@ default_space: personal   # or: shared
 
 ## Notes / limitations
 
-- **2FA:** the `--otp CODE` flag is wired through for a one-time code, but the tool does
-  not generate TOTP codes itself.
-- **Share URL:** links are composed as `<server>/mo/sharing/<passphrase>`. If your
-  instance serves the sharing UI under a different path, adjust as needed.
-- Reverse-engineered API: behavior can vary between DSM/Photos builds. The client
+- **`--folder` organizes by date.** Synology's upload API only accepts a folder *path*
+  and files photos into `<folder>/YYYY/MM` under it (there is no "drop directly in this
+  folder" upload). Without `--folder`, items go to your library's default location. In
+  both cases the item ids are captured, so `--album` still puts exactly the uploaded
+  photos into the album regardless of where they physically land.
+- **Albums are personal-space only.** The shared/team space has no album API, so
+  `album`/`share` commands always operate on your personal space (a note is printed if
+  you pass `--space shared`). `upload` does support `--space shared`.
+- **2FA:** the `--otp CODE` flag is wired through, but the tool does not generate TOTP
+  codes itself.
+- **Share URL** is `<server>/mo/sharing/<passphrase>` (verified against this instance);
+  it is derived from the WebAPI root, so a NAS-at-root install yields `/photo/mo/sharing/`.
+- Reverse-engineered API: behavior varies between DSM/Photos builds. The client
   auto-resolves API paths and versions via `SYNO.API.Info`, so it adapts to your build.
 - Download/export and conditional (smart) albums are out of scope for v1.
 ```

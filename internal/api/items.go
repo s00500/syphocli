@@ -33,6 +33,38 @@ func (c *Client) ListItems(folderID, offset, limit int) ([]Item, error) {
 	return res.List, nil
 }
 
+// ListItemsRecursive returns all items in folderID and, since the upload API date-buckets
+// into subfolders, all items in its descendant folders too.
+func (c *Client) ListItemsRecursive(folderID int) ([]Item, error) {
+	var all []Item
+	// Items directly in this folder (paged).
+	offset := 0
+	for {
+		items, err := c.ListItems(folderID, offset, 500)
+		if err != nil {
+			return nil, err
+		}
+		all = append(all, items...)
+		if len(items) < 500 {
+			break
+		}
+		offset += 500
+	}
+	// Recurse into child folders.
+	children, err := c.ListFolders(folderID)
+	if err != nil {
+		return nil, err
+	}
+	for _, ch := range children {
+		sub, err := c.ListItemsRecursive(ch.ID)
+		if err != nil {
+			return nil, err
+		}
+		all = append(all, sub...)
+	}
+	return all, nil
+}
+
 // uploadResult is returned by SYNO.Foto.Upload.Item.upload.
 type uploadResult struct {
 	Action string `json:"action"`
@@ -41,20 +73,18 @@ type uploadResult struct {
 }
 
 // UploadFile uploads a local file into folderPath (creating folders as needed) and
-// returns the resulting item id. duplicate is one of ignore|rename|overwrite.
+// returns the resulting item id. duplicate is one of ignore|rename|overwrite. On an
+// auth error it re-logs-in once (reopening the file) and retries, mirroring the retry
+// that Request performs for non-multipart calls.
 func (c *Client) UploadFile(localPath, folderPath, duplicate string) (int, error) {
-	f, err := os.Open(localPath)
-	if err != nil {
-		return 0, err
-	}
-	defer f.Close()
+	segments := splitPath(folderPath)
 
-	// Ensure the destination folder exists so the item lands where expected.
-	if _, err := c.EnsureFolderPath(folderPath); err != nil {
-		return 0, err
+	data, err := c.uploadOnce(localPath, segments, duplicate)
+	if err != nil && IsAuthError(err) && c.ReLogin != nil {
+		if rlErr := c.ReLogin(); rlErr == nil {
+			data, err = c.uploadOnce(localPath, segments, duplicate)
+		}
 	}
-
-	data, err := c.Upload(filepath.Base(localPath), f, splitPath(folderPath), duplicate)
 	if err != nil {
 		return 0, err
 	}
@@ -63,4 +93,14 @@ func (c *Client) UploadFile(localPath, folderPath, duplicate string) (int, error
 		_ = json.Unmarshal(data, &res)
 	}
 	return res.ID, nil
+}
+
+// uploadOnce opens the file and performs a single upload attempt.
+func (c *Client) uploadOnce(localPath string, folderSegments []string, duplicate string) (json.RawMessage, error) {
+	f, err := os.Open(localPath)
+	if err != nil {
+		return nil, err
+	}
+	defer f.Close()
+	return c.Upload(filepath.Base(localPath), f, folderSegments, duplicate)
 }

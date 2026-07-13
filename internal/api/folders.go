@@ -28,7 +28,7 @@ func (c *Client) ListFolders(parentID int) ([]Folder, error) {
 	return res.List, nil
 }
 
-// GetFolder returns metadata for a single folder id (0 = root).
+// GetFolder returns metadata for a single folder id.
 func (c *Client) GetFolder(id int) (Folder, error) {
 	params := url.Values{}
 	params.Set("id", strconv.Itoa(id))
@@ -37,6 +37,18 @@ func (c *Client) GetFolder(id int) (Folder, error) {
 	}
 	err := c.Request(c.api("Browse.Folder"), "get", params, &res)
 	return res.Folder, err
+}
+
+// RootFolderID returns the id of the space's root folder. The personal library root
+// is not 0 (it varies, e.g. id 2); folder creation requires this real id as target.
+func (c *Client) RootFolderID() (int, error) {
+	var res struct {
+		Folder Folder `json:"folder"`
+	}
+	if err := c.Request(c.api("Browse.Folder"), "get", url.Values{}, &res); err != nil {
+		return 0, err
+	}
+	return res.Folder.ID, nil
 }
 
 // CreateFolder creates a folder named name under targetID and returns it.
@@ -55,7 +67,13 @@ func (c *Client) CreateFolder(targetID int, name string) (Folder, error) {
 // segments, and returns the id of the deepest folder. An empty path returns the root (0).
 func (c *Client) EnsureFolderPath(path string) (int, error) {
 	segments := splitPath(path)
-	current := 0 // root
+	current, err := c.RootFolderID()
+	if err != nil {
+		return 0, err
+	}
+	if len(segments) == 0 {
+		return current, nil
+	}
 	for _, seg := range segments {
 		children, err := c.ListFolders(current)
 		if err != nil {

@@ -41,7 +41,7 @@ func newAlbumListCmd() *cobra.Command {
 		Use:   "list",
 		Short: "List albums in the current space",
 		RunE: func(cmd *cobra.Command, args []string) error {
-			client, err := newAuthedClient()
+			client, err := newAlbumClient()
 			if err != nil {
 				return err
 			}
@@ -73,7 +73,7 @@ func newAlbumInfoCmd() *cobra.Command {
 		Short: "Show details for one album",
 		Args:  cobra.MaximumNArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
-			client, err := newAuthedClient()
+			client, err := newAlbumClient()
 			if err != nil {
 				return err
 			}
@@ -108,7 +108,7 @@ func newAlbumCreateCmd() *cobra.Command {
 		Short: "Create a normal album, optionally seeded with items",
 		Args:  cobra.ExactArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
-			client, err := newAuthedClient()
+			client, err := newAlbumClient()
 			if err != nil {
 				return err
 			}
@@ -118,7 +118,7 @@ func newAlbumCreateCmd() *cobra.Command {
 				if err != nil {
 					return err
 				}
-				items, err := client.ListItems(folderID, 0, 5000)
+				items, err := client.ListItemsRecursive(folderID)
 				if err != nil {
 					return err
 				}
@@ -149,7 +149,7 @@ func newAlbumRenameCmd() *cobra.Command {
 		Short: "Rename an album",
 		Args:  cobra.RangeArgs(1, 2),
 		RunE: func(cmd *cobra.Command, args []string) error {
-			client, err := newAuthedClient()
+			client, err := newAlbumClient()
 			if err != nil {
 				return err
 			}
@@ -190,7 +190,7 @@ func newAlbumDeleteCmd() *cobra.Command {
 		Short: "Delete an album",
 		Args:  cobra.MaximumNArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
-			client, err := newAuthedClient()
+			client, err := newAlbumClient()
 			if err != nil {
 				return err
 			}
@@ -225,7 +225,7 @@ func newAlbumAddCmd() *cobra.Command {
 		Short: "Add existing items to an album",
 		Args:  cobra.MaximumNArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
-			client, err := newAuthedClient()
+			client, err := newAlbumClient()
 			if err != nil {
 				return err
 			}
