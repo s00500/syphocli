@@ -68,7 +68,7 @@ func resolveSpace(cfg config.Config) api.Space {
 	return api.Personal
 }
 
-// hostOf extracts the host used as the keychain account key.
+// hostOf extracts the host used as the keyring account key.
 func hostOf(server string) string {
 	if u, err := url.Parse(server); err == nil && u.Host != "" {
 		return u.Host

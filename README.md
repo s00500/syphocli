@@ -11,20 +11,22 @@ go build -o syphocli .
 # optionally: mv syphocli /usr/local/bin/
 ```
 
-Requires Go 1.24+ and macOS (credentials are stored in the login Keychain via the
-`security` CLI).
+Requires Go 1.24+. Credentials are stored in the OS keyring (macOS Keychain,
+Windows Credential Manager, or libsecret on Linux) via
+[go-keyring](https://github.com/zalando/go-keyring).
 
 ## Getting started
 
 ```bash
 syphocli login --server https://photos.example.com --user YOUR_ACCOUNT
-# prompts for your password (hidden), then stores it + the session in the Keychain
+# prompts for your password (hidden), then stores it + the session in the OS keyring
 syphocli whoami
 ```
 
 The server URL, account, and default space are saved to
 `~/Library/Application Support/syphocli/config.yaml`. Your **password and session token
-never touch that file** — they live in the macOS Keychain under the service `syphocli`.
+never touch that file** — they live in the OS keyring (macOS Keychain, Windows
+Credential Manager, or libsecret on Linux) under the service `syphocli`.
 Sessions are refreshed automatically from the stored password when they expire.
 
 ## Spaces

@@ -1,5 +1,5 @@
 // Package config loads/saves non-secret settings for syphocli. Secrets (password and
-// cached session) live in the macOS Keychain, not here.
+// cached session) live in the OS keyring, not here.
 package config
 
 import (
