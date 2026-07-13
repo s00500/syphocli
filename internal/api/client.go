@@ -26,13 +26,13 @@ const (
 )
 
 // DefaultWebAPIRoot is the DSM WebAPI base path. On a reverse-proxied, Photos-only
-// hostname (e.g. photos.bachi.io) the APIs live under /webapi/ and each resolves to
+// hostname (e.g. photos.example.com) the APIs live under /webapi/ and each resolves to
 // entry.cgi; a NAS accessed at its root may instead serve them under /photo/webapi/.
 const DefaultWebAPIRoot = "/webapi/"
 
 // Client talks to a single Synology Photos instance.
 type Client struct {
-	BaseURL    string // e.g. https://photos.bachi.io
+	BaseURL    string // e.g. https://photos.example.com
 	WebAPIRoot string // WebAPI base path, default /webapi/
 	Space      Space
 	http       *http.Client

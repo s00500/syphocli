@@ -17,7 +17,7 @@ Requires Go 1.24+ and macOS (credentials are stored in the login Keychain via th
 ## Getting started
 
 ```bash
-syphocli login --server https://photos.bachi.io --user YOUR_ACCOUNT
+syphocli login --server https://photos.example.com --user YOUR_ACCOUNT
 # prompts for your password (hidden), then stores it + the session in the Keychain
 syphocli whoami
 ```
@@ -74,7 +74,7 @@ Add `--json` to most read commands for machine-readable output.
 `~/Library/Application Support/syphocli/config.yaml`:
 
 ```yaml
-server: https://photos.bachi.io
+server: https://photos.example.com
 user: your_account
 default_space: personal   # or: shared
 # webapi_root: /webapi/    # override only if your NAS serves the API elsewhere

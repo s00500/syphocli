@@ -11,7 +11,7 @@ import (
 
 // Config holds non-secret user settings.
 type Config struct {
-	Server       string `yaml:"server"`                // e.g. https://photos.bachi.io
+	Server       string `yaml:"server"`                // e.g. https://photos.example.com
 	User         string `yaml:"user"`                  // default account name
 	DefaultSpace string `yaml:"default_space"`         // "personal" | "shared"
 	WebAPIRoot   string `yaml:"webapi_root,omitempty"` // override WebAPI base path (default /webapi/)
