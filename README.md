@@ -22,7 +22,8 @@ go build -o syphocli .
 
 Requires Go 1.24+. Credentials are stored in the OS keyring (macOS Keychain,
 Windows Credential Manager, or libsecret on Linux) via
-[go-keyring](https://github.com/zalando/go-keyring).
+[go-keyring](https://github.com/zalando/go-keyring), with a local file fallback
+for headless machines — see [Credential storage](#credential-storage).
 
 ## Getting started
 
@@ -37,6 +38,35 @@ The server URL, account, and default space are saved to
 never touch that file** — they live in the OS keyring (macOS Keychain, Windows
 Credential Manager, or libsecret on Linux) under the service `syphocli`.
 Sessions are refreshed automatically from the stored password when they expire.
+
+## Credential storage
+
+On first use syphocli probes the OS keyring and uses it when it answers. Headless
+Linux machines (a Raspberry Pi over SSH, a container, a systemd unit) typically have
+no Secret Service provider on the session bus, which otherwise fails with:
+
+```
+The name org.freedesktop.secrets was not provided by any .service files
+```
+
+There syphocli falls back to `credentials.json` next to `config.yaml`
+(`~/.config/syphocli/` on Linux), written with mode `0600`. That file holds the
+password and session **unencrypted**, protected only by file permissions.
+
+Pin the choice with `SYPHOCLI_SECRET_STORE`:
+
+```bash
+SYPHOCLI_SECRET_STORE=file     syphocli login ...   # always use the local file
+SYPHOCLI_SECRET_STORE=keyring  syphocli login ...   # always use the OS keyring (fail if absent)
+```
+
+To use a real keyring on a headless Linux box instead, install one and give the
+process a session bus:
+
+```bash
+sudo apt install gnome-keyring libsecret-1-0
+dbus-run-session -- sh -c 'echo "$LOGIN_PASSWORD" | gnome-keyring-daemon --unlock; syphocli whoami'
+```
 
 ## Spaces
 

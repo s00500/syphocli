@@ -17,7 +17,7 @@ func newLoginCmd() *cobra.Command {
 	var user string
 	cmd := &cobra.Command{
 		Use:   "login",
-		Short: "Authenticate and store credentials in the OS keyring",
+		Short: "Authenticate and store credentials in the OS keyring (or local credentials file)",
 		RunE: func(cmd *cobra.Command, args []string) error {
 			cfg, _ := config.Load()
 			if flagServer != "" {
@@ -54,7 +54,7 @@ func newLoginCmd() *cobra.Command {
 
 			host := hostOf(cfg.Server)
 			if err := config.SetPassword(host, pw); err != nil {
-				return fmt.Errorf("saving password to keyring: %w", err)
+				return fmt.Errorf("saving password to %s: %w", config.StoreDescription(), err)
 			}
 			sid, tok := client.Session()
 			if err := config.SetSession(host, config.Session{SID: sid, SynoToken: tok}); err != nil {
@@ -63,7 +63,10 @@ func newLoginCmd() *cobra.Command {
 			if err := config.Save(cfg); err != nil {
 				return err
 			}
-			fmt.Printf("Logged in to %s as %s. Credentials stored in OS keyring (service \"syphocli\").\n", cfg.Server, cfg.User)
+			fmt.Printf("Logged in to %s as %s. Credentials stored in %s.\n", cfg.Server, cfg.User, config.StoreDescription())
+			if config.UsingFileStore() {
+				fmt.Fprintln(os.Stderr, "note: no OS keyring available; credentials are stored unencrypted in that file (mode 0600)")
+			}
 			return nil
 		},
 	}
@@ -89,7 +92,7 @@ func newLogoutCmd() *cobra.Command {
 				_ = client.Logout()
 			}
 			config.Clear(host)
-			fmt.Printf("Logged out; keyring entries for %s removed.\n", host)
+			fmt.Printf("Logged out; stored credentials for %s removed from %s.\n", host, config.StoreDescription())
 			return nil
 		},
 	}
