@@ -1,6 +1,7 @@
 package api
 
 import (
+	"fmt"
 	"net/url"
 	"strconv"
 	"strings"
@@ -61,6 +62,37 @@ func (c *Client) CreateFolder(targetID int, name string) (Folder, error) {
 	}
 	err := c.Request(c.api("Browse.Folder"), "create", params, &res)
 	return res.Folder, err
+}
+
+// ResolveFolderPath resolves a "/a/b/c" path within the space without creating any
+// segments, and returns the id of the deepest folder. An empty path returns the root.
+// It errors if any path segment does not exist.
+func (c *Client) ResolveFolderPath(path string) (int, error) {
+	segments := splitPath(path)
+	current, err := c.RootFolderID()
+	if err != nil {
+		return 0, err
+	}
+	traversed := ""
+	for _, seg := range segments {
+		children, err := c.ListFolders(current)
+		if err != nil {
+			return 0, err
+		}
+		found := -1
+		for _, f := range children {
+			if baseName(f.Name) == seg {
+				found = f.ID
+				break
+			}
+		}
+		if found < 0 {
+			return 0, fmt.Errorf("folder %q not found under %q", seg, traversed)
+		}
+		current = found
+		traversed += "/" + seg
+	}
+	return current, nil
 }
 
 // EnsureFolderPath resolves a "/a/b/c" path within the space, creating any missing

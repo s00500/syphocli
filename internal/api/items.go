@@ -33,6 +33,13 @@ func (c *Client) ListItems(folderID, offset, limit int) ([]Item, error) {
 	return res.List, nil
 }
 
+// DeleteItems deletes photo/video items by id.
+func (c *Client) DeleteItems(ids []int) error {
+	params := url.Values{}
+	params.Set("id", jsonIntArray(ids))
+	return c.Request(c.api("Browse.Item"), "delete", params, nil)
+}
+
 // ListItemsRecursive returns all items in folderID and, since the upload API date-buckets
 // into subfolders, all items in its descendant folders too.
 func (c *Client) ListItemsRecursive(folderID int) ([]Item, error) {

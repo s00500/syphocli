@@ -41,6 +41,8 @@ func NewRootCmd() *cobra.Command {
 		newUploadCmd(),
 		newAlbumCmd(),
 		newShareCmd(),
+		newCheckCmd(),
+		newItemCmd(),
 	)
 	return root
 }

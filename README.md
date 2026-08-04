@@ -88,6 +88,13 @@ syphocli upload IMG_0001.jpg IMG_0002.jpg
 syphocli upload ~/Pictures/trip --recursive --folder /2026/trip
 syphocli upload *.jpg --album "Summer 2026" --create-album --duplicate rename
 
+# Verify a local folder against a remote folder (remote is searched recursively)
+syphocli check ~/Pictures/trip --folder /2026/trip
+syphocli check ~/Pictures/trip --folder /2026/trip --quiet
+
+# Items
+syphocli item delete --id 101 --yes
+
 # Albums
 syphocli album list [--json]
 syphocli album info "Summer 2026"        # or --id 42
